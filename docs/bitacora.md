@@ -79,9 +79,9 @@ _________________________________________________________________
 
 | Caso y parámetros | Predicción antes de ejecutar | Resultado observado | Explicación o corrección |
 |---|---|---|---|
-| T(3, 2) (F3, tecla T) | A'(4, 2), B'(2, 3), C'(2, 1); en pantalla (12, 7), (10, 8) y (10, 6) | Panel: `tx = 3.00`, `ty = 2.00`; azul en (12, 7), (10, 8) y (10, 6) | Coincide. Se movió 3 a la derecha y 2 arriba, sin girar ni cambiar de tamaño. |
-| S(2, 0.5) (F3, tecla S) | A'(2, 0), B'(-2, 0.5), C'(-2, -0.5); en pantalla (10, 5), (6, 5.5) y (6, 4.5) | Panel: `sx = 2.00`, `sy = 0.50`; azul en (10, 5), (6, 5.5) y (6, 4.5) | Coincide. Quedó el doble de largo y la mitad de alto, con el centro visual (8, 5) como punto fijo. |
-| R de 90 grados (F3, tecla O) | A'(0, 1), B'(-1, -1), C'(1, -1); en pantalla (8, 6), (7, 4) y (9, 4) | Panel: `Angulo = 90.0 grados`; azul en (8, 6), (7, 4) y (9, 4) | Coincide. La punta pasó de mirar a la derecha a mirar arriba. |
+| T(3, 2) (F3, tecla T) | A'(4, 2), B'(2, 3), C'(2, 1); en pantalla (12, 7), (10, 8) y (10, 6) | Panel: `tx = 3.00`, `ty = 2.00`; azul en (12, 7), (10, 8) y (10, 6) | Se movió 3 a la derecha y 2 arriba, sin girar ni cambiar de tamaño. |
+| S(2, 0.5) (F3, tecla S) | A'(2, 0), B'(-2, 0.5), C'(-2, -0.5); en pantalla (10, 5), (6, 5.5) y (6, 4.5) | Panel: `sx = 2.00`, `sy = 0.50`; azul en (10, 5), (6, 5.5) y (6, 4.5) | Quedó el doble de largo y la mitad de alto, con el centro visual (8, 5) como punto fijo. |
+| R de 90 grados (F3, tecla O) | A'(0, 1), B'(-1, -1), C'(1, -1); en pantalla (8, 6), (7, 4) y (9, 4) | Panel: `Angulo = 90.0 grados`; azul en (8, 6), (7, 4) y (9, 4) | La punta pasó de mirar a la derecha a mirar arriba. |
 | Energía 0 (F3, S, J) | Factor 0.6 | Panel: `sx = 0.60, sy = 0.60`; el azul quedó más chico que el gris | Coincide con 0.6 + 0.8 · 0. |
 | Energía 50 (F3, S, J) | Factor 1.0 | Panel: `sx = 1.00, sy = 1.00`; el azul quedó igual al gris | Coincide con 0.6 + 0.8 · 0.5. |
 | Energía 100 (F3, S, J) | Factor 1.4 | Primer intento: `1.00` (el programa seguía con el valor anterior). Después de guardar el archivo y presionar J: `sx = 1.40, sy = 1.40` | Coincide con 0.6 + 0.8 · 1. Después de J el panel queda en PAUSA y el ángulo cambia a 53.1 grados porque J también toma la dirección del mock. |
@@ -100,4 +100,38 @@ _________________________________________________________________
 |---|---|---|---|
 | `resultado.clasificados[i].destino` (respuesta) | Texto: reciclaje, organico o especial | Traslación T(tx, ty) hacia la posición (x, y) del contenedor | Cada destino es un contenedor con su posición en el mundo; el residuo se mueve hacia ella. Se pasa a pantalla solo al dibujar. |
 | Dirección de avance (se calcula a partir del destino; no viene en el contrato) | Grados (0 a 360) | Rotación R(θ) | θ = atan2(dy, dx) del residuo a su contenedor, para que el frente apunte hacia donde avanza. |
-| `residuos[i].peso` (escenario) | Número en kg; el máximo se define en el programa (por definir con primero) | Escala S(f, f) | f = 0.6 + 0.8 · clamp(peso / máximo, 0, 1). A más peso, objeto más grande, entre 0.6 y 1.4. |
+| `residuos[i].peso` (escenario) | Número en kg; el máximo se define en el programa | Escala S(f, f) | f = 0.6 + 0.8 · clamp(peso / máximo, 0, 1). A más peso, objeto más grande, entre 0.6 y 1.4. |
+
+_________________________________________________________________
+## Práctica 4: Composición y pivotes
+
+### Sesión
+
+- Número de práctica: 4 (Composición y pivotes)
+- Commit o rama: master; mensaje: `feat: completar practica 4 de transformaciones`
+- Datos utilizados: p = (1, 0); S(2, 1), R de 90 grados y T(4, 1); pivote C = (2, 2) con p = (3, 2); centro visual (8, 5) sumado solo al dibujar
+
+### Pruebas
+
+| Caso y parámetros | Predicción antes de ejecutar | Resultado observado | Explicación o corrección |
+|---|---|---|---|
+| TRS con p = (1, 0) (F4, tecla 1) | S → (2, 0); R → (0, 2); T → (4, 3) | Panel: `Orden = TRS`, resultado `(4.00,3.00)`; azul en (12, 8), (11, 4) y (13, 4) | Primero se escala, luego gira y al final se mueve. |
+| RTS con p = (1, 0) (F4, tecla 2) | S → (2, 0); T → (6, 1); R → (-1, 6) | Panel: `Orden = RTS`, resultado `(-1.00,6.00)`; azul en (7, 11), (6, 7) y (8, 7) | La R va al final y gira todo alrededor del origen. |
+| TSR con p = (1, 0) | R → (0, 1); S → (0, 1); T → (4, 2) | `(4.00,2.00)`, visto en el error provocado, que deja justo el orden T S R | Coincide con el cálculo de la hoja. |
+| Pivote C = (2, 2), p = (3, 2), 90 grados (F4, tecla V) | p - C = (1, 0); R → (0, 1); + C → (2, 3) | Panel: `Angulo = 90.0`, `p nueva = (2.00, 3.00)`; C no se movió | Se resta C, se gira y se suma C. |
+
+### Error documentado
+
+1. Intento: en `Program.cs`, dentro de `DibujarComposicion`, cambié `1 => Multiplicar(t, Multiplicar(r, s)),` por `1 => Multiplicar(t, Multiplicar(s, r)),`. Predije que el punto giraría primero y luego se escalaría (orden TSR), y que el panel seguiría diciendo TRS pero daría (4, 2) en lugar de (4, 3).
+2. Evidencia: con F4 el panel dijo `Orden = TRS` y `Resultado de p=(1,0): (4.00,2.00)`, y el triángulo azul quedó en (12, 7), (10, 5) y (14, 5) en lugar de (12, 8), (11, 4) y (13, 4). Captura 4 en la sección "Evidencia: capturas" del documento de la práctica. `dotnet run -- --probar` no lo detecta porque las pruebas arman su propia composición.
+3. Causa: `Multiplicar(a, b)` conserva el orden algebraico: lo que va a la derecha actúa primero. Al cambiar `r` y `s` de lugar, la R pasó a actuar antes que la S, y la composición dejó de ser TRS.
+4. Corrección: regresé la línea a `1 => Multiplicar(t, Multiplicar(r, s)),` y el panel volvió a dar `(4.00,3.00)`.
+5. Explicación: las matrices no se pueden cambiar de orden. El orden de los argumentos de `Multiplicar` es el orden de la intención: S define el tamaño, R la orientación y T la posición. Si el orden está mal, el panel puede decir una cosa y el cálculo hacer otra.
+
+### Datos del proyecto final (Problema 6, residuos)
+
+| Campo y origen | Unidad o rango | Variable gráfica | Regla de mapeo |
+|---|---|---|---|
+| `resultado.clasificados[i].destino` (respuesta) | Texto: reciclaje, organico o especial | Traslación T(tx, ty) hacia la posición (x, y) del contenedor | T va al final de M = T R S: el residuo ya tiene su tamaño y su giro, y solo se mueve a su lugar. |
+| Dirección de avance (se calcula del residuo a su contenedor; no viene en el contrato) | Grados (0 a 360) | Rotación R(θ) | θ = atan2(dy, dx). Actúa después de S y antes de T. |
+| `residuos[i].peso` (escenario) | Número en kg; el máximo se define en el programa | Escala S(f, f) | f = 0.6 + 0.8 · clamp(peso / máximo, 0, 1). Actúa primero, así el tamaño cambia sin mover al residuo. |
